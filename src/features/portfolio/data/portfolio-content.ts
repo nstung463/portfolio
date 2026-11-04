@@ -104,8 +104,8 @@ export const featuredWork: FeaturedWorkItem[] = [
 export const moreProjects: ProjectItem[] = [
   {
     date: "2026",
-    title: "Interactive Visualizer",
-    desc: "Interactive visualizations that turn answers and data into dynamic, explorable experiences.",
+    title: "Agent Platform",
+    desc: "Multi-agent AI platform for an enterprise client. Featured: Interactive Visualizer, a feature that turns answers and data into interactive visualizations.",
     stack: ["Data Visualization", "Interactive Experiences"],
     art: "radar",
     video: { src: "/videos/visualizer-demo.mp4", poster: "/images/visualizer-demo-poster.jpg" },
