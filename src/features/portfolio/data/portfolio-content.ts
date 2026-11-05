@@ -105,10 +105,23 @@ export const moreProjects: ProjectItem[] = [
   {
     date: "2026",
     title: "Agent Platform",
-    desc: "Multi-agent AI platform for an enterprise client. Featured: Interactive Visualizer, a feature that turns answers and data into interactive visualizations.",
-    stack: ["Data Visualization", "Interactive Experiences"],
+    desc: "Multi-agent AI platform for an enterprise client. Featured: Interactive Visualizer and Video & Audio Analytics.",
+    stack: ["Multi-Agent Platform"],
     art: "radar",
-    video: { src: "/videos/visualizer-demo.mp4", poster: "/images/visualizer-demo-poster.jpg" },
+    features: [
+      {
+        title: "Interactive Visualizer",
+        desc: "Turn answers and data into interactive visualizations.",
+        stack: ["Data Visualization", "Interactive Experiences"],
+        video: { src: "/videos/visualizer-demo.mp4", poster: "/images/visualizer-demo-poster.jpg" },
+      },
+      {
+        title: "Video & Audio Analytics",
+        desc: "Explore video and audio content through natural-language questions.",
+        stack: ["Video Analytics", "Audio Analytics"],
+        video: { src: "/videos/media-analytics-demo.mp4", poster: "/images/media-analytics-demo-poster.jpg" },
+      },
+    ],
   },
   {
     date: "2026",
