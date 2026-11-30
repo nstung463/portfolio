@@ -12,6 +12,7 @@ export function ProjectCard({ project, featured = false }: { project: ProjectIte
 
   return (
     <article
+      id={`project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
       className={cn(
         "liquid-glass liquid-glass-regular liquid-glass-panel rounded-[1.35rem]",
         featured
