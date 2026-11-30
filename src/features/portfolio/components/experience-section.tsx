@@ -1,124 +1,160 @@
-"use client";
-
-import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight, Compass, Sparkles } from "lucide-react";
-import { useId, useRef, useState } from "react";
-import { careerConstellations } from "../data/career-constellations";
 import { cn } from "@/lib/utils";
+import { experience } from "../data/portfolio-content";
+import { SectionBleed, SectionLabel } from "./section-primitives";
+import { TimelineSpine } from "./timeline-spine";
+import { RevealWords } from "./reveal-words";
 
-const starShapes = [
-  [[-32, 13], [-19, -21], [0, 0], [24, -27], [38, 9]],
-  [[-36, 12], [-25, -24], [0, 0], [25, -27], [38, 9]],
-  [[-37, -7], [-17, 24], [0, 0], [15, -30], [39, -11]],
-  [[-35, 21], [-29, -18], [0, 0], [27, -20], [35, 17]],
-  [[-34, -24], [-21, 14], [0, 0], [28, 20], [38, -12]],
-  [[-33, 18], [-24, -20], [0, 0], [24, -26], [36, 13]],
-  [[-36, 15], [-18, -16], [0, 0], [22, 15], [38, -20]],
-];
-
+/**
+ * Vertical timeline. Entries alternate sides of a centre spine on large
+ * screens and stack against a left rail below that. The spine fills with the
+ * scroll position (`timeline-spine.tsx`); the cards, dates and dots are revealed
+ * by the observer in `scroll-reveal.tsx` as each entry scrolls up into view,
+ * and closed again on the way back up — `data-reveal-repeat` opts the list
+ * into that, so the section reads the same scrolled either way.
+ */
 export function ExperienceSection() {
-  const [selected, setSelected] = useState(5);
-  const starsRef = useRef<Array<HTMLButtonElement | null>>([]);
-  const panelId = useId();
-  const current = careerConstellations[selected];
-
-  function select(index: number, focus = false) {
-    const next = (index + careerConstellations.length) % careerConstellations.length;
-    setSelected(next);
-    if (focus) starsRef.current[next]?.focus();
-  }
-
   return (
-    <section id="experience" aria-labelledby="career-heading" className="career-atlas relative overflow-hidden py-20 sm:py-28">
-      <div className="relative mx-auto max-w-6xl px-5">
-        <header className="flex flex-wrap items-end justify-between gap-6">
-          <div>
-            <p className="font-mono text-xs tracking-[0.18em] text-[var(--feature-accent)] uppercase">03 · A career in constellations</p>
-            <h2 id="career-heading" className="section-heading mt-4 text-4xl sm:text-6xl">Work, written in the stars.</h2>
-            <p className="mt-4 max-w-xl text-sm leading-6 text-foreground/70">From seeing the world to building agents that act in it. Seven projects, one connected journey.</p>
-          </div>
-          <p className="flex items-center gap-2 font-mono text-[10px] tracking-[0.12em] text-foreground/60 uppercase"><Compass className="size-4" aria-hidden /> Select a constellation to explore</p>
-        </header>
+    <section id="experience" className="starfield-surface relative overflow-hidden py-[90px]">
+      <SectionBleed text="Experience" />
 
-        <div className="mt-10 grid overflow-hidden rounded-[1.75rem] border border-foreground/15 lg:grid-cols-[1.5fr_1fr]">
-          <div className="career-sky relative min-w-0 overflow-hidden">
-            <div aria-hidden className="pointer-events-none absolute inset-0">
-              {Array.from({ length: 65 }, (_, i) => (
-                <span key={i} className="absolute rounded-full bg-current" style={{ left: `${(i * 37 + 11) % 100}%`, top: `${(i * 23 + 7) % 100}%`, width: i % 5 === 0 ? 3 : 1.5, height: i % 5 === 0 ? 3 : 1.5, opacity: i % 5 === 0 ? 0.45 : 0.18 }} />
-              ))}
-            </div>
-            <div className="relative flex items-center justify-between px-6 pt-6 font-mono text-[9px] tracking-[0.16em] text-foreground/55 uppercase">
-              <span>Celestial field notes / 001—007</span><Sparkles className="size-4" aria-hidden />
-            </div>
-            <div className="overflow-x-auto">
-              <div className="career-map relative h-[510px] min-w-[590px] overflow-hidden">
-                <svg aria-hidden className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 1000 650" preserveAspectRatio="none">
-                  <path d="M110 390 C145 350 185 169 250 169 S340 345 390 345 S455 150 510 150 S585 325 640 325 S715 202 770 202 S835 423 880 423" className="career-orbit" fill="none" stroke="currentColor" strokeWidth="1" strokeDasharray="4 7" />
-                  {careerConstellations.map((item, index) => (
-                    <g key={item.name} transform={`translate(${item.x * 10} ${item.y * 6.5}) rotate(${index * 19 - 30})`} className={cn("career-constellation", index === selected && "is-selected")}>
-                      <polyline points={starShapes[index].map(([x, y]) => `${x * 1.5},${y * 1.5}`).join(" ")} fill="none" stroke="currentColor" strokeWidth="1.3" />
-                      {starShapes[index].map(([x, y], i) => <circle key={i} cx={x * 1.5} cy={y * 1.5} r={i === 2 ? 4 : 2.5} fill="currentColor" />)}
-                    </g>
-                  ))}
-                </svg>
-                {careerConstellations.map((item, index) => (
-                  <button
-                    key={item.name}
-                    ref={el => { starsRef.current[index] = el; }}
-                    type="button"
-                    aria-pressed={selected === index}
-                    aria-controls={panelId}
-                    aria-label={`${item.name}, ${item.period}${item.patent ? ", US patent application" : ""}`}
-                    onClick={() => select(index)}
-                    onKeyDown={event => {
-                      if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
-                        event.preventDefault();
-                        select(event.key === "Home" ? 0 : event.key === "End" ? careerConstellations.length - 1 : index + (event.key === "ArrowRight" ? 1 : -1), true);
-                      }
-                    }}
-                    className={cn("career-star group absolute flex w-32 -translate-x-1/2 -translate-y-6 flex-col items-center rounded-lg px-1 pb-2 text-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary", selected === index && "is-selected")}
-                    style={{ left: `${item.x}%`, top: `${item.y}%` }}
-                  >
-                    <span aria-hidden className="career-star-core relative grid size-12 place-items-center"><span className="text-[28px] leading-none">✦</span></span>
-                    <span className="mt-2 text-xs font-semibold tracking-wide">{item.name}</span>
-                    <span className="mt-1 font-mono text-[9px] tracking-[0.08em] opacity-65">{item.epoch}</span>
-                    {item.patent && <span className="mt-1.5 rounded-full border border-current/30 px-2 py-0.5 font-mono text-[8px] tracking-widest uppercase">US patent filed</span>}
-                  </button>
-                ))}
-                <span aria-hidden className="absolute bottom-3 left-6 font-mono text-[9px] tracking-[0.16em] text-foreground/45 uppercase">2024 → Present · A connected journey</span>
-              </div>
-            </div>
-            <div className="relative flex items-center justify-between border-t border-foreground/10 px-6 py-4 text-[10px] text-foreground/60">
-              <span className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-primary" /> Selected star</span>
-              <span className="font-mono">← → to travel <span className="ml-2 lg:hidden">· swipe map</span></span>
-            </div>
-          </div>
-
-          <div id={panelId} role="region" aria-label="Selected project details" className="career-dossier relative flex min-w-0 flex-col border-t border-foreground/15 p-6 sm:p-8 lg:border-t-0 lg:border-l">
-            <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.15em] uppercase">
-              <span className="text-foreground/55">Constellation / {String(selected + 1).padStart(2, "0")}</span>
-              {current.period.includes("Present") && <span className="flex items-center gap-1.5 text-[var(--feature-accent)]"><span className="size-1.5 rounded-full bg-current" /> In orbit · Now</span>}
-            </div>
-            <div key={current.name} className="career-detail mt-8 flex flex-1 flex-col">
-              <p className="font-mono text-[10px] tracking-wide text-[var(--feature-accent)]">{current.period}</p>
-              <h3 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-semibold tracking-tight sm:text-4xl">{current.name}</h3>
-              <p className="mt-2 text-sm text-foreground/75">{current.role}</p>
-              <div className="mt-5 flex flex-wrap gap-2">{current.facts.map(fact => <span key={fact} className="rounded-full border border-foreground/15 px-2.5 py-1 text-[10px] text-foreground/75">{fact}</span>)}</div>
-              <ul className="my-6 space-y-3 border-t border-foreground/12 pt-6 text-sm leading-6 text-foreground/80">{current.points.map(point => <li key={point} className="flex gap-2.5"><ArrowDownRight aria-hidden className="mt-1 size-3.5 shrink-0 text-[var(--feature-accent)]" /><span>{point}</span></li>)}</ul>
-              <div className="mt-auto flex flex-wrap gap-2">{current.stack.map(tech => <span key={tech} className="rounded bg-foreground/5 px-2 py-1 font-mono text-[9px] text-foreground/60">{tech}</span>)}</div>
-              <a href={current.patent ?? `#project-${current.projectTitle.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} target={current.patent ? "_blank" : undefined} rel={current.patent ? "noreferrer" : undefined} className="mt-6 inline-flex w-fit items-center gap-2 rounded-sm border-b border-current/30 pb-1 text-xs font-semibold text-[var(--feature-accent)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">{current.patent ? "US20260189519A1 · View patent application" : "Explore project & demos"}<ArrowUpRight aria-hidden className="size-3.5" /></a>
-            </div>
-            <div className="mt-8 flex items-center justify-between border-t border-foreground/12 pt-4">
-              <button type="button" onClick={() => select(selected - 1)} className="career-travel"><ArrowLeft aria-hidden className="size-3.5" /> Previous</button>
-              <span aria-live="polite" className="sr-only">{current.name}, {current.period}</span>
-              <button type="button" onClick={() => select(selected + 1)} className="career-travel">Next <ArrowRight aria-hidden className="size-3.5" /></button>
-            </div>
-          </div>
+      <div className="relative z-10 mx-auto max-w-6xl px-5">
+        <div data-reveal>
+          <SectionLabel n="03" label="Experience" />
+          <h2 className="section-heading mt-4 text-3xl font-bold sm:text-5xl">
+            <RevealWords text="Recent work" />
+          </h2>
         </div>
 
-        <nav aria-label="Career chronology" className="mt-6 flex overflow-x-auto pb-3">
-          {careerConstellations.map((item, index) => <button type="button" key={item.name} aria-pressed={selected === index} onClick={() => select(index)} className={cn("career-epoch relative min-w-32 flex-1 border-t px-3 pt-4 pb-2 text-left focus-visible:outline-2 focus-visible:outline-primary", selected === index ? "border-primary text-foreground" : "border-foreground/15 text-foreground/55")}><span aria-hidden className={cn("absolute -top-1 left-3 size-2 rounded-full", selected === index ? "bg-primary shadow-[0_0_12px_var(--primary)]" : "bg-muted-foreground")} /><span className="block font-mono text-[9px]">{item.epoch}</span><span className="mt-1 block text-[11px] font-medium">{item.name}</span></button>)}
-        </nav>
-        <p className="mt-2 font-mono text-[9px] leading-5 text-foreground/50">Dates follow project start dates where available. Year-only milestones are placed approximately; ongoing projects overlap.</p>
+        <ol data-reveal-repeat className="relative mt-16 lg:mt-20">
+          <TimelineSpine />
+
+          {experience.map((job, index) => {
+            const isLeft = index % 2 === 0;
+            const number = String(index + 1).padStart(2, "0");
+            const isCurrent = job.period.includes("Present");
+            // `meta` is already a `·`-separated line of facts. Split it and it
+            // becomes a datasheet row instead of a sentence nobody finishes.
+            const facts = job.meta.split("·").map((fact) => fact.trim()).filter(Boolean);
+
+            return (
+              <li
+                key={job.org}
+                className="relative grid gap-3 pb-14 pl-10 last:pb-0 lg:grid-cols-[1fr_6rem_1fr] lg:gap-0 lg:pb-20 lg:pl-0"
+              >
+                {/* Unlit dot underneath, lit dot popping in over it. */}
+                <span
+                  aria-hidden
+                  className="absolute top-2 left-2 size-3.5 -translate-x-1/2 rounded-full bg-border ring-4 ring-background lg:left-1/2"
+                />
+                <span
+                  aria-hidden
+                  data-reveal
+                  data-reveal-variant="pop"
+                  className="absolute top-2 left-2 size-3.5 -translate-x-1/2 rounded-full bg-primary shadow-[0_0_16px_2px_var(--primary)] lg:left-1/2"
+                />
+
+                <article
+                  data-reveal
+                  data-reveal-variant={isLeft ? "left" : "right"}
+                  className={cn(
+                    "liquid-glass liquid-glass-regular liquid-glass-panel rounded-[1.35rem] p-5 lg:row-start-1 lg:p-6",
+                    isLeft ? "lg:col-start-1" : "lg:col-start-3",
+                  )}
+                >
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <p className="font-mono text-xs font-bold tracking-[0.1em] text-(--glass-accent) uppercase">
+                      {job.org}
+                    </p>
+                    {isCurrent ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-foreground/12 bg-foreground/7 py-0.5 pr-2.5 pl-2 font-mono text-[10px] font-semibold tracking-[0.1em] text-(--glass-accent) uppercase">
+                        <span aria-hidden className="relative flex size-1.5">
+                          <span className="absolute inline-flex size-full animate-ping rounded-full bg-primary opacity-70" />
+                          <span className="relative inline-flex size-1.5 rounded-full bg-primary" />
+                        </span>
+                        Now
+                      </span>
+                    ) : null}
+                  </div>
+
+                  {/* Display face at a size the sans could not carry. Three
+                      typographic levels — mono label, display title, sans
+                      body — where before every line was one bold sans
+                      against another. */}
+                  <h3 className="mt-2.5 font-[family-name:var(--font-display)] text-2xl leading-[1.05] tracking-[-0.025em] lg:text-3xl">
+                    {job.role}
+                  </h3>
+
+                  {/* The facts as chips rather than as a run-on line. Same
+                      words, but they can be scanned instead of read. */}
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {facts.map((fact) => (
+                      <span
+                        key={fact}
+                        className="rounded-full bg-foreground/7 px-2.5 py-1 font-mono text-[11px] text-foreground/85"
+                      >
+                        {fact}
+                      </span>
+                    ))}
+                  </div>
+
+                  {/* One rule inside the card, where the border used to be
+                      around it: it separates the header from the evidence,
+                      which is the split a reader actually needs. */}
+                  <ul className="mt-5 space-y-2.5 border-t border-foreground/12 pt-5 text-sm leading-6 text-foreground/85">
+                    {job.points.map((point) => (
+                      <li key={point} className="flex gap-3">
+                        {/* A rule, not a bullet glyph. `▪` sat on the text
+                            baseline and read as punctuation; a hairline set
+                            against the first line reads as a list marker and
+                            keeps the left edge of the copy straight. */}
+                        <span aria-hidden className="mt-[0.7em] h-px w-3 shrink-0 bg-primary/70" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {job.tech ? (
+                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-foreground/12 pt-5">
+                      {job.tech.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-full border border-foreground/12 px-2.5 py-1 font-mono text-[11px] text-foreground/85"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  ) : null}
+                </article>
+
+                {/* Outer column: index numeral + dates, pulled toward the spine. */}
+                <div
+                  data-reveal
+                  data-reveal-delay
+                  className={cn(
+                    "order-first flex items-baseline gap-3 lg:order-none lg:row-start-1 lg:block lg:pt-1",
+                    isLeft ? "lg:col-start-3 lg:pl-2" : "lg:col-start-1 lg:pr-2 lg:text-right",
+                  )}
+                >
+                  {/* Outlined and enormous on wide screens. A solid 5xl
+                      numeral at 30% opacity was small enough to read as a
+                      caption and faint enough to ignore; at 7rem in outline it
+                      becomes the thing that gives the column a spine of its
+                      own, and it costs no ink. */}
+                  <span
+                    aria-hidden
+                    className="numeral-outline font-[family-name:var(--font-display)] text-2xl leading-none font-bold text-muted-foreground/30 lg:block lg:text-[7rem] lg:leading-[0.78] lg:text-foreground/25"
+                  >
+                    {number}
+                  </span>
+                  <span className="font-mono text-xs font-bold tracking-[0.1em] text-muted-foreground uppercase lg:mt-3 lg:block">
+                    {job.period}
+                  </span>
+                </div>
+              </li>
+            );
+          })}
+        </ol>
       </div>
     </section>
   );
